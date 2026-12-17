@@ -39,6 +39,7 @@ function startWorker() {
     Promise,
     // Makes the slow network timeout immediate enough for a test
     setTimeout: (run, ms, ...args) => setTimeout(run, ms / 100, ...args),
+    clearTimeout,
     Request: class {
       constructor(url) {
         this.url = new URL(url, ORIGIN).href;

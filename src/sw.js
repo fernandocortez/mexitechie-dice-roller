@@ -46,13 +46,16 @@ async function getPage(request) {
     if (response.status >= 500) throw new Error(`HTTP ${response.status}`);
     return response;
   });
-  const timeout = new Promise((_, reject) =>
-    setTimeout(reject, SLOW_NETWORK_MS, new Error('Slow network'))
-  );
+  let timerId;
+  const timeout = new Promise((_, reject) => {
+    timerId = setTimeout(reject, SLOW_NETWORK_MS, new Error('Slow network'));
+  });
   try {
     return await Promise.race([network, timeout]);
   } catch {
     return (await fromCache('/')) ?? network;
+  } finally {
+    clearTimeout(timerId);
   }
 }
 

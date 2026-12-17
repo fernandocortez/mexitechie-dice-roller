@@ -154,31 +154,35 @@ export function App() {
         ref={diceListRef}
         tabIndex={-1}
       >
-        {dice.map((die, i) => {
-          return (
-            <div class="flex gap-x-1" key={die.id}>
-              <button
-                aria-label={`${die.result} (d${die.sides}), reroll`}
-                class="button-secondary"
-                onClick={() => rollDie(i)}
-              >
-                <span
-                  class={die.rollCount > 0 ? 'animate-die-roll' : undefined}
-                  key={die.rollCount}
+        {dice.length === 0 ? (
+          <p class="m-auto opacity-60 text-center">Tap a die below to roll</p>
+        ) : (
+          dice.map((die, i) => {
+            return (
+              <div class="flex gap-x-1" key={die.id}>
+                <button
+                  aria-label={`${die.result} (d${die.sides}), reroll`}
+                  class="button-secondary"
+                  onClick={() => rollDie(i)}
                 >
-                  {die.result} (d{die.sides})
-                </span>
-              </button>
-              <button
-                aria-label={`Remove ${die.result} (d${die.sides})`}
-                class="button-secondary min-w-[44px]"
-                onClick={() => removeDie(i)}
-              >
-                &times;
-              </button>
-            </div>
-          );
-        })}
+                  <span
+                    class={die.rollCount > 0 ? 'animate-die-roll' : undefined}
+                    key={die.rollCount}
+                  >
+                    {die.result} (d{die.sides})
+                  </span>
+                </button>
+                <button
+                  aria-label={`Remove ${die.result} (d${die.sides})`}
+                  class="button-secondary min-w-[44px]"
+                  onClick={() => removeDie(i)}
+                >
+                  &times;
+                </button>
+              </div>
+            );
+          })
+        )}
       </section>
 
       <hr />

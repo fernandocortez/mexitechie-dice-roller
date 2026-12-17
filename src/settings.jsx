@@ -42,6 +42,13 @@ export function Settings({ formRef, onChange, onDone, options }) {
     onDone();
   };
 
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onDone();
+    }
+  };
+
   /** Connects a setting to the option it changes */
   const bind = (key) => ({
     onChange: (value) => onChange(key, value),
@@ -52,6 +59,7 @@ export function Settings({ formRef, onChange, onDone, options }) {
     <form
       aria-label="Settings"
       class="flex flex-col gap-y-2 outline-none safe-area-padding"
+      onKeyDown={onKeyDown}
       onSubmit={onSubmit}
       ref={formRef}
       tabIndex={-1}
