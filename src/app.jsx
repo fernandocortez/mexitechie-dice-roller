@@ -1,5 +1,11 @@
 import classNames from 'classnames';
-import { useMemo, useState } from 'preact/hooks';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'preact/hooks';
 import { Die } from './lib/Die';
 import { getDiceResults, getDieRoll } from './lib/generators';
 import { loadOptions, saveOptions } from './lib/options';
@@ -7,11 +13,52 @@ import { loadOptions, saveOptions } from './lib/options';
 /** @readonly @type {number[]} */
 const polyhedrals = [4, 6, 8, 10, 12, 20, 30, 100];
 
+/** Settings get their own history entry so the back button closes them */
+const isViewOptionsEntry = () => history.state?.isViewOptions === true;
+
 export function App() {
   const [dice, setDice] = useState([]);
-  const [isViewOptionsShown, setIsViewOptionsShown] = useState(false);
+  const [isViewOptionsShown, setIsViewOptionsShown] = useState(isViewOptionsEntry);
   const [options, setOptions] = useState(loadOptions);
   const results = useMemo(() => dice.map((die) => die.result), [dice]);
+
+  const diceListRef = useRef(null);
+  const viewOptionsButtonRef = useRef(null);
+  const viewOptionsFormRef = useRef(null);
+  const previousDiceCount = useRef(0);
+  const removedIndex = useRef(null);
+  const isFirstRender = useRef(true);
+
+  useLayoutEffect(() => {
+    const list = diceListRef.current;
+    if (dice.length > previousDiceCount.current) {
+      // Show the new die, which is added at the end of the list
+      list.scrollTop = list.scrollHeight;
+    } else if (removedIndex.current !== null) {
+      // Move focus to the next die, as the focused button may be gone
+      const next = list.children[Math.min(removedIndex.current, dice.length - 1)];
+      (next?.lastElementChild ?? list).focus();
+    }
+    previousDiceCount.current = dice.length;
+    removedIndex.current = null;
+  }, [dice.length]);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const target = isViewOptionsShown
+      ? viewOptionsFormRef.current
+      : viewOptionsButtonRef.current;
+    target.focus();
+  }, [isViewOptionsShown]);
+
+  useEffect(() => {
+    const onPopState = () => setIsViewOptionsShown(isViewOptionsEntry());
+    addEventListener('popstate', onPopState);
+    return () => removeEventListener('popstate', onPopState);
+  }, []);
 
   /** @param {number} sides The number of sides new die has */
   const addDie = (sides) => {
@@ -23,6 +70,7 @@ export function App() {
 
   /** @param {number} index The index of the die in the array to be removed */
   const removeDie = (index) => {
+    removedIndex.current = index;
     setDice(dice.filter((_, i) => i !== index));
   };
 
@@ -44,6 +92,7 @@ export function App() {
   };
 
   const openViewOptions = () => {
+    history.pushState({ isViewOptions: true }, '');
     setIsViewOptionsShown(true);
   };
 
@@ -60,13 +109,17 @@ export function App() {
     // Without this, submitting the form reloads the page and loses the dice
     event.preventDefault();
     setIsViewOptionsShown(false);
+    history.back();
   };
 
   if (isViewOptionsShown) {
     return (
       <form
-        class="flex flex-col gap-y-4 safe-area-padding"
+        aria-label="Settings"
+        class="flex flex-col gap-y-4 outline-none safe-area-padding"
         onSubmit={closeViewOptions}
+        ref={viewOptionsFormRef}
+        tabIndex={-1}
       >
         <div
           aria-label="Align dice buttons"
@@ -154,7 +207,7 @@ export function App() {
           class="bg-indigo-500 dark:bg-indigo-600 rounded-md"
           type="submit"
         >
-          Save
+          Done
         </button>
       </form>
     );
@@ -177,7 +230,12 @@ export function App() {
         <div>Min:&nbsp;{results.length === 0 ? 0 : Math.min(...results)}</div>
       </section>
 
-      <section class="content-start flex flex-wrap gap-2 overflow-y-auto self-stretch">
+      <section
+        aria-label="Dice"
+        class="content-start flex flex-wrap gap-2 outline-none overflow-y-auto self-stretch"
+        ref={diceListRef}
+        tabIndex={-1}
+      >
         {dice.map((die, i) => {
           return (
             <div class="flex gap-x-1">
@@ -190,7 +248,7 @@ export function App() {
               </button>
               <button
                 aria-label={`Remove ${die.result} (d${die.sides})`}
-                class="bg-gray-400 dark:bg-gray-500 p-2 rounded-md"
+                class="bg-gray-400 dark:bg-gray-500 min-w-[44px] p-2 rounded-md"
                 onClick={() => removeDie(i)}
               >
                 &times;
@@ -248,6 +306,7 @@ export function App() {
           aria-label="Settings"
           class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md text-2xl"
           onClick={openViewOptions}
+          ref={viewOptionsButtonRef}
         >
           &#x2699;
         </button>
