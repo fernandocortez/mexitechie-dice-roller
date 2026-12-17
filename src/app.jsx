@@ -163,8 +163,8 @@ export function App() {
 
   return (
     <article
-      class="gap-y-4 grid items-start p-2"
-      style={{ gridTemplateRows: 'auto 1fr auto auto auto', height: '100vh' }}
+      class="gap-y-4 grid h-dvh items-start p-2"
+      style={{ gridTemplateRows: 'auto minmax(0, 1fr) auto auto auto' }}
     >
       <section class="flex gap-2 justify-center">
         <div>Total: {results.reduce((result, acc) => result + acc, 0)}</div>
@@ -174,7 +174,7 @@ export function App() {
         <div>Min:&nbsp;{results.length === 0 ? 0 : Math.min(...results)}</div>
       </section>
 
-      <section class="flex flex-wrap gap-2">
+      <section class="content-start flex flex-wrap gap-2 overflow-y-auto self-stretch">
         {dice.map((die, i) => {
           return (
             <div class="flex gap-x-1">
