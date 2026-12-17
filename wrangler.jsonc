@@ -3,5 +3,7 @@
     "assets": {
         "directory": "./dist"
     },
-    "compatibility_date": "2025-12-11"
+    "compatibility_date": "2025-12-11",
+    // Without this, every deploy turns the workers.dev address back on
+    "workers_dev": false
 }
