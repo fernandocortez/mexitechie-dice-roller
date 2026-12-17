@@ -16,7 +16,7 @@ Requires the Node.js version in `.node-version` and [pnpm](https://pnpm.io/).
 pnpm install
 pnpm dev      # start the dev server
 pnpm test     # run the tests
-pnpm build    # build to dist/
+pnpm build    # run the tests, then build to dist/
 pnpm preview  # serve the production build
 ```
 
@@ -31,8 +31,8 @@ The service worker only runs in the production build, so use `pnpm build` and
 - **Deployment:** pushing to `main` builds and deploys the site on Cloudflare
   Workers, using the pnpm version pinned in `package.json`.
 
-- **Tests:** `test/` uses Node's built-in test runner. GitHub Actions runs it on
-  pull requests and on every push to `main`.
+- **Tests:** `test/` uses Node's built-in test runner. They run as part of
+  `pnpm build`, so a failing test stops the Cloudflare deploy.
 
 ## Possible future features
 

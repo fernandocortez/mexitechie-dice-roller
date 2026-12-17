@@ -7,7 +7,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node --test && vite build",
     "preview": "vite preview",
     "test": "node --test"
   },
