@@ -4,7 +4,7 @@
 
 @layer components {
   .button-primary {
-    @apply bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md;
+    @apply bg-indigo-500 dark:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 p-2 rounded-md;
   }
 
   .button-secondary {
@@ -13,6 +13,28 @@
 
   .setting {
     @apply flex gap-x-2 items-center min-h-[44px];
+  }
+}
+
+@keyframes die-roll {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-die-roll {
+  animation: die-roll 150ms ease-out;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-die-roll {
+    animation: none;
   }
 }
 

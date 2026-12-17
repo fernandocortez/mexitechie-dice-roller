@@ -42,8 +42,9 @@ test('rolling several dice keeps results in the same order', (t) => {
 test('updating a die returns a new die and leaves the old one alone', () => {
   const die = new Die(20, 7);
   const updated = die.updateResult(15);
-  assert.deepEqual([die.sides, die.result], [20, 7]);
-  assert.deepEqual([updated.sides, updated.result], [20, 15]);
+  assert.deepEqual([die.sides, die.result, die.rollCount], [20, 7, 0]);
+  assert.deepEqual([updated.sides, updated.result, updated.rollCount], [20, 15, 1]);
+  assert.equal(updated.id, die.id);
 });
 
 test('a die needs a valid number of sides', () => {

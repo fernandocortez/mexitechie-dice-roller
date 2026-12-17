@@ -1,4 +1,3 @@
-import classNames from 'classnames';
 import {
   useEffect,
   useLayoutEffect,
@@ -16,6 +15,19 @@ const polyhedrals = [4, 6, 8, 10, 12, 20, 30, 100];
 
 /** Settings get their own history entry so the back button closes them */
 const isViewOptionsEntry = () => history.state?.isViewOptions === true;
+
+/** Classes for a button row that can be aligned left/right and reversed */
+const buttonGroupClass = (align, reverse, wrap = false) =>
+  [
+    'flex',
+    wrap && 'flex-wrap',
+    'gap-2',
+    ((!reverse && align === 'right') || (reverse && align === 'left')) &&
+      'justify-end',
+    reverse && 'flex-row-reverse',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
 export function App() {
   const [dice, setDice] = useState([]);
@@ -144,13 +156,18 @@ export function App() {
       >
         {dice.map((die, i) => {
           return (
-            <div class="flex gap-x-1">
+            <div class="flex gap-x-1" key={die.id}>
               <button
                 aria-label={`${die.result} (d${die.sides}), reroll`}
                 class="button-secondary"
                 onClick={() => rollDie(i)}
               >
-                {die.result} (d{die.sides})
+                <span
+                  class={die.rollCount > 0 ? 'animate-die-roll' : undefined}
+                  key={die.rollCount}
+                >
+                  {die.result} (d{die.sides})
+                </span>
               </button>
               <button
                 aria-label={`Remove ${die.result} (d${die.sides})`}
@@ -167,19 +184,17 @@ export function App() {
       <hr />
 
       <section
-        class={classNames('flex', 'flex-wrap', 'gap-2', {
-          'justify-end':
-            (!options.reverseAddDiceButtons &&
-              options.alignAddDiceButtons === 'right') ||
-            (options.reverseAddDiceButtons &&
-              options.alignAddDiceButtons === 'left'),
-          'flex-row-reverse': options.reverseAddDiceButtons,
-        })}
+        class={buttonGroupClass(
+          options.alignAddDiceButtons,
+          options.reverseAddDiceButtons,
+          true
+        )}
       >
         {polyhedrals.map((sides) => {
           return (
             <button
               class="button-secondary"
+              key={sides}
               onClick={() => addDie(sides)}
             >{`+d${sides}`}</button>
           );
@@ -187,19 +202,23 @@ export function App() {
       </section>
 
       <section
-        class={classNames('flex', 'gap-2', {
-          'justify-end':
-            (!options.reverseDiceControls &&
-              options.alignDiceControls === 'right') ||
-            (options.reverseDiceControls &&
-              options.alignDiceControls === 'left'),
-          'flex-row-reverse': options.reverseDiceControls,
-        })}
+        class={buttonGroupClass(
+          options.alignDiceControls,
+          options.reverseDiceControls
+        )}
       >
-        <button class="button-primary" onClick={rollAllDice}>
+        <button
+          class="button-primary"
+          disabled={dice.length === 0}
+          onClick={rollAllDice}
+        >
           Roll All
         </button>
-        <button class="button-primary" onClick={clearDice}>
+        <button
+          class="button-primary"
+          disabled={dice.length === 0}
+          onClick={clearDice}
+        >
           Clear
         </button>
         <button

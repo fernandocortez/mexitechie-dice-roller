@@ -4,7 +4,7 @@ function AlignmentSetting({ label, name, onChange, value }) {
     <div aria-label={label} class="flex gap-x-3 items-center" role="radiogroup">
       {label}:
       {['left', 'right'].map((side) => (
-        <label class="setting">
+        <label class="setting" key={side}>
           <input
             checked={value === side}
             name={name}
