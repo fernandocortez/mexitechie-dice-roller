@@ -45,7 +45,8 @@ Built with [Preact](https://preactjs.com/), [Vite](https://vite.dev/) and
 
 | Path | Purpose |
 | --- | --- |
-| `src/app.jsx` | The interface: dice, buttons and settings |
+| `src/app.jsx` | The main screen: dice, totals and buttons |
+| `src/settings.jsx` | The settings screen |
 | `src/lib/generators.js` | Random rolls, using the browser's `crypto` API |
 | `src/lib/Die.js` | A single die: its sides and result |
 | `src/lib/options.js` | Saves settings in the browser's `localStorage` |

@@ -9,6 +9,7 @@ import {
 import { Die } from './lib/Die';
 import { getDiceResults, getDieRoll } from './lib/generators';
 import { loadOptions, saveOptions } from './lib/options';
+import { Settings } from './settings';
 
 /** @readonly @type {number[]} */
 const polyhedrals = [4, 6, 8, 10, 12, 20, 30, 100];
@@ -96,120 +97,25 @@ export function App() {
     setIsViewOptionsShown(true);
   };
 
-  const updateOptionsValueByKey = (option, value) => {
-    return () => {
-      const newOptions = { ...options, [option]: value };
-      setOptions(newOptions);
-      saveOptions(newOptions);
-    };
+  const updateOption = (key, value) => {
+    const newOptions = { ...options, [key]: value };
+    setOptions(newOptions);
+    saveOptions(newOptions);
   };
 
-  /** @param {SubmitEvent} event */
-  const closeViewOptions = (event) => {
-    // Without this, submitting the form reloads the page and loses the dice
-    event.preventDefault();
+  const closeViewOptions = () => {
     setIsViewOptionsShown(false);
     history.back();
   };
 
   if (isViewOptionsShown) {
     return (
-      <form
-        aria-label="Settings"
-        class="flex flex-col gap-y-4 outline-none safe-area-padding"
-        onSubmit={closeViewOptions}
-        ref={viewOptionsFormRef}
-        tabIndex={-1}
-      >
-        <div
-          aria-label="Align dice buttons"
-          class="flex gap-x-1"
-          role="radiogroup"
-        >
-          Align dice buttons:
-          <label>
-            <input
-              checked={options.alignAddDiceButtons === 'left'}
-              name="align-dice-buttons"
-              onInput={updateOptionsValueByKey('alignAddDiceButtons', 'left')}
-              type="radio"
-              value="left"
-            />
-            &nbsp;left
-          </label>
-          <label>
-            <input
-              checked={options.alignAddDiceButtons === 'right'}
-              name="align-dice-buttons"
-              onInput={updateOptionsValueByKey('alignAddDiceButtons', 'right')}
-              type="radio"
-              value="right"
-            />
-            &nbsp;right
-          </label>
-        </div>
-        <p>
-          <label>
-            Reverse dice buttons:&nbsp;
-            <input
-              checked={options.reverseAddDiceButtons}
-              onInput={updateOptionsValueByKey(
-                'reverseAddDiceButtons',
-                !options.reverseAddDiceButtons
-              )}
-              type="checkbox"
-            />
-          </label>
-        </p>
-
-        <div
-          aria-label="Align control buttons"
-          class="flex gap-x-1"
-          role="radiogroup"
-        >
-          Align control buttons:
-          <label>
-            <input
-              checked={options.alignDiceControls === 'left'}
-              name="align-dice-controls"
-              onInput={updateOptionsValueByKey('alignDiceControls', 'left')}
-              type="radio"
-              value="left"
-            />
-            &nbsp;left
-          </label>
-          <label>
-            <input
-              checked={options.alignDiceControls === 'right'}
-              name="align-dice-controls"
-              onInput={updateOptionsValueByKey('alignDiceControls', 'right')}
-              type="radio"
-              value="right"
-            />
-            &nbsp;right
-          </label>
-        </div>
-        <p>
-          <label>
-            Reverse control buttons:&nbsp;
-            <input
-              checked={options.reverseDiceControls}
-              onInput={updateOptionsValueByKey(
-                'reverseDiceControls',
-                !options.reverseDiceControls
-              )}
-              type="checkbox"
-            />
-          </label>
-        </p>
-
-        <button
-          class="bg-indigo-500 dark:bg-indigo-600 rounded-md"
-          type="submit"
-        >
-          Done
-        </button>
-      </form>
+      <Settings
+        formRef={viewOptionsFormRef}
+        onChange={updateOption}
+        onDone={closeViewOptions}
+        options={options}
+      />
     );
   }
 
@@ -241,14 +147,14 @@ export function App() {
             <div class="flex gap-x-1">
               <button
                 aria-label={`${die.result} (d${die.sides}), reroll`}
-                class="bg-gray-400 dark:bg-gray-500 p-2 rounded-md"
+                class="button-secondary"
                 onClick={() => rollDie(i)}
               >
                 {die.result} (d{die.sides})
               </button>
               <button
                 aria-label={`Remove ${die.result} (d${die.sides})`}
-                class="bg-gray-400 dark:bg-gray-500 min-w-[44px] p-2 rounded-md"
+                class="button-secondary min-w-[44px]"
                 onClick={() => removeDie(i)}
               >
                 &times;
@@ -273,7 +179,7 @@ export function App() {
         {polyhedrals.map((sides) => {
           return (
             <button
-              class="bg-gray-400 dark:bg-gray-500 p-2 rounded-md"
+              class="button-secondary"
               onClick={() => addDie(sides)}
             >{`+d${sides}`}</button>
           );
@@ -290,21 +196,15 @@ export function App() {
           'flex-row-reverse': options.reverseDiceControls,
         })}
       >
-        <button
-          class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md"
-          onClick={rollAllDice}
-        >
+        <button class="button-primary" onClick={rollAllDice}>
           Roll All
         </button>
-        <button
-          class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md"
-          onClick={clearDice}
-        >
+        <button class="button-primary" onClick={clearDice}>
           Clear
         </button>
         <button
           aria-label="Settings"
-          class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md text-2xl"
+          class="button-primary text-2xl"
           onClick={openViewOptions}
           ref={viewOptionsButtonRef}
         >
