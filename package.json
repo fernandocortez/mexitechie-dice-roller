@@ -12,6 +12,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@preact/signals": "^2.11.4",
     "preact": "^10.19.6"
   },
   "devDependencies": {

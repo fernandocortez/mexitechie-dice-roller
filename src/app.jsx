@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'preact/hooks';
+import { computed, signal } from '@preact/signals';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { Die } from './lib/Die';
 import { getDiceResults, getDieRoll } from './lib/generators';
 import { loadOptions, saveOptions } from './lib/options';
@@ -29,12 +24,65 @@ const buttonGroupClass = (align, reverse, wrap = false) =>
     .filter(Boolean)
     .join(' ');
 
-export function App() {
-  const [dice, setDice] = useState([]);
-  const [isViewOptionsShown, setIsViewOptionsShown] = useState(isViewOptionsEntry);
-  const [options, setOptions] = useState(loadOptions);
-  const results = useMemo(() => dice.map((die) => die.result), [dice]);
+const dice = signal([]);
+const isViewOptionsShown = signal(isViewOptionsEntry());
+const options = signal(loadOptions());
 
+const results = computed(() => dice.value.map((die) => die.result));
+const total = computed(() =>
+  results.value.reduce((acc, result) => acc + result, 0)
+);
+const max = computed(() =>
+  results.value.length === 0 ? 0 : Math.max(...results.value)
+);
+const min = computed(() =>
+  results.value.length === 0 ? 0 : Math.min(...results.value)
+);
+
+/** @param {number} sides The number of sides new die has */
+const addDie = (sides) => {
+  const result = getDieRoll(sides);
+  dice.value = [...dice.value, new Die(sides, result)];
+};
+
+/** @param {number} index The index of the die in the array to be re-rolled */
+const rollDie = (index) => {
+  const die = dice.value[index];
+  const result = getDieRoll(die.sides);
+  dice.value = dice.value.map((d, i) =>
+    i === index ? die.updateResult(result) : d
+  );
+};
+
+const rollAllDice = () => {
+  const diceSides = dice.value.map((die) => die.sides);
+  const newDiceResults = getDiceResults(diceSides);
+  dice.value = dice.value.map((die, index) =>
+    die.updateResult(newDiceResults[index])
+  );
+};
+
+const clearDice = () => {
+  dice.value = [];
+};
+
+const openViewOptions = () => {
+  history.pushState({ isViewOptions: true }, '');
+  isViewOptionsShown.value = true;
+};
+
+const closeViewOptions = () => {
+  isViewOptionsShown.value = false;
+  history.back();
+};
+
+const updateOption = (key, value) => {
+  const newOptions = { ...options.value, [key]: value };
+  options.value = newOptions;
+  saveOptions(newOptions);
+};
+
+export function App() {
   const diceListRef = useRef(null);
   const viewOptionsButtonRef = useRef(null);
   const viewOptionsFormRef = useRef(null);
@@ -42,91 +90,55 @@ export function App() {
   const removedIndex = useRef(null);
   const isFirstRender = useRef(true);
 
+  const diceCount = dice.value.length;
+  const showingOptions = isViewOptionsShown.value;
+
   useLayoutEffect(() => {
     const list = diceListRef.current;
-    if (dice.length > previousDiceCount.current) {
+    if (diceCount > previousDiceCount.current) {
       // Show the new die, which is added at the end of the list
       list.scrollTop = list.scrollHeight;
     } else if (removedIndex.current !== null) {
       // Move focus to the next die, as the focused button may be gone
-      const next = list.children[Math.min(removedIndex.current, dice.length - 1)];
+      const next = list.children[Math.min(removedIndex.current, diceCount - 1)];
       (next?.lastElementChild ?? list).focus();
     }
-    previousDiceCount.current = dice.length;
+    previousDiceCount.current = diceCount;
     removedIndex.current = null;
-  }, [dice.length]);
+  }, [diceCount]);
 
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-    const target = isViewOptionsShown
+    const target = showingOptions
       ? viewOptionsFormRef.current
       : viewOptionsButtonRef.current;
     target.focus();
-  }, [isViewOptionsShown]);
+  }, [showingOptions]);
 
   useEffect(() => {
-    const onPopState = () => setIsViewOptionsShown(isViewOptionsEntry());
+    const onPopState = () => {
+      isViewOptionsShown.value = isViewOptionsEntry();
+    };
     addEventListener('popstate', onPopState);
     return () => removeEventListener('popstate', onPopState);
   }, []);
 
-  /** @param {number} sides The number of sides new die has */
-  const addDie = (sides) => {
-    const result = getDieRoll(sides);
-    setDice((prevState) => {
-      return prevState.concat(new Die(sides, result));
-    });
-  };
-
   /** @param {number} index The index of the die in the array to be removed */
   const removeDie = (index) => {
     removedIndex.current = index;
-    setDice(dice.filter((_, i) => i !== index));
+    dice.value = dice.value.filter((_, i) => i !== index);
   };
 
-  /** @param {number} index The index of the die in the array to be re-rolled */
-  const rollDie = (index) => {
-    const die = dice[index];
-    const result = getDieRoll(die.sides);
-    setDice(dice.map((d, i) => (i === index ? die.updateResult(result) : d)));
-  };
-
-  const rollAllDice = () => {
-    const diceSides = dice.map((die) => die.sides);
-    const newDiceResults = getDiceResults(diceSides);
-    setDice(dice.map((die, index) => die.updateResult(newDiceResults[index])));
-  };
-
-  const clearDice = () => {
-    setDice([]);
-  };
-
-  const openViewOptions = () => {
-    history.pushState({ isViewOptions: true }, '');
-    setIsViewOptionsShown(true);
-  };
-
-  const updateOption = (key, value) => {
-    const newOptions = { ...options, [key]: value };
-    setOptions(newOptions);
-    saveOptions(newOptions);
-  };
-
-  const closeViewOptions = () => {
-    setIsViewOptionsShown(false);
-    history.back();
-  };
-
-  if (isViewOptionsShown) {
+  if (showingOptions) {
     return (
       <Settings
         formRef={viewOptionsFormRef}
         onChange={updateOption}
         onDone={closeViewOptions}
-        options={options}
+        options={options.value}
       />
     );
   }
@@ -141,11 +153,11 @@ export function App() {
         aria-live="polite"
         class="flex gap-2 justify-center"
       >
-        <div>Total: {results.reduce((result, acc) => result + acc, 0)}</div>
+        <div>Total: {total}</div>
         <div aria-hidden="true">|</div>
-        <div>Max:&nbsp;{results.length === 0 ? 0 : Math.max(...results)}</div>
+        <div>Max:&nbsp;{max}</div>
         <div aria-hidden="true">|</div>
-        <div>Min:&nbsp;{results.length === 0 ? 0 : Math.min(...results)}</div>
+        <div>Min:&nbsp;{min}</div>
       </section>
 
       <section
@@ -154,10 +166,10 @@ export function App() {
         ref={diceListRef}
         tabIndex={-1}
       >
-        {dice.length === 0 ? (
+        {diceCount === 0 ? (
           <p class="m-auto opacity-60 text-center">Tap a die below to roll</p>
         ) : (
-          dice.map((die, i) => {
+          dice.value.map((die, i) => {
             return (
               <div class="flex gap-x-1" key={die.id}>
                 <button
@@ -189,8 +201,8 @@ export function App() {
 
       <section
         class={buttonGroupClass(
-          options.alignAddDiceButtons,
-          options.reverseAddDiceButtons,
+          options.value.alignAddDiceButtons,
+          options.value.reverseAddDiceButtons,
           true
         )}
       >
@@ -207,20 +219,20 @@ export function App() {
 
       <section
         class={buttonGroupClass(
-          options.alignDiceControls,
-          options.reverseDiceControls
+          options.value.alignDiceControls,
+          options.value.reverseDiceControls
         )}
       >
         <button
           class="button-primary"
-          disabled={dice.length === 0}
+          disabled={diceCount === 0}
           onClick={rollAllDice}
         >
           Roll All
         </button>
         <button
           class="button-primary"
-          disabled={dice.length === 0}
+          disabled={diceCount === 0}
           onClick={clearDice}
         >
           Clear
