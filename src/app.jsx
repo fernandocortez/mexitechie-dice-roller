@@ -1,5 +1,4 @@
 import classNames from 'classnames';
-import { produce } from 'immer';
 import { useMemo, useState } from 'preact/hooks';
 import { Die } from './lib/Die';
 import { getDiceResults, getDieRoll } from './lib/generators';
@@ -24,43 +23,28 @@ export function App() {
 
   /** @param {number} index The index of the die in the array to be removed */
   const removeDie = (index) => {
-    setDice(
-      produce((dice) => {
-        dice.splice(index, 1);
-      })
-    );
+    setDice(dice.filter((_, i) => i !== index));
   };
 
   /** @param {number} index The index of the die in the array to be re-rolled */
   const rollDie = (index) => {
     const die = dice[index];
     const result = getDieRoll(die.sides);
-    setDice(
-      produce((dice) => {
-        dice[index] = die.updateResult(result);
-      })
-    );
+    setDice(dice.map((d, i) => (i === index ? die.updateResult(result) : d)));
   };
 
   const rollAllDice = () => {
     const diceSides = dice.map((die) => die.sides);
     const newDiceResults = getDiceResults(diceSides);
-    setDice(
-      produce((dice) => {
-        newDiceResults.forEach((result, index) => {
-          const die = dice[index];
-          dice[index] = die.updateResult(result);
-        });
-      })
-    );
+    setDice(dice.map((die, index) => die.updateResult(newDiceResults[index])));
   };
 
   const clearDice = () => {
     setDice([]);
   };
 
-  const toggleViewOptions = () => {
-    setIsViewOptionsShown(!isViewOptionsShown);
+  const openViewOptions = () => {
+    setIsViewOptionsShown(true);
   };
 
   const updateOptionsValueByKey = (option, value) => {
@@ -71,10 +55,24 @@ export function App() {
     };
   };
 
+  /** @param {SubmitEvent} event */
+  const closeViewOptions = (event) => {
+    // Without this, submitting the form reloads the page and loses the dice
+    event.preventDefault();
+    setIsViewOptionsShown(false);
+  };
+
   if (isViewOptionsShown) {
     return (
-      <form class="flex flex-col gap-y-4 safe-area-padding">
-        <p class="flex gap-x-1">
+      <form
+        class="flex flex-col gap-y-4 safe-area-padding"
+        onSubmit={closeViewOptions}
+      >
+        <div
+          aria-label="Align dice buttons"
+          class="flex gap-x-1"
+          role="radiogroup"
+        >
           Align dice buttons:
           <label>
             <input
@@ -96,7 +94,7 @@ export function App() {
             />
             &nbsp;right
           </label>
-        </p>
+        </div>
         <p>
           <label>
             Reverse dice buttons:&nbsp;
@@ -111,7 +109,11 @@ export function App() {
           </label>
         </p>
 
-        <p class="flex gap-x-1">
+        <div
+          aria-label="Align control buttons"
+          class="flex gap-x-1"
+          role="radiogroup"
+        >
           Align control buttons:
           <label>
             <input
@@ -133,7 +135,7 @@ export function App() {
             />
             &nbsp;right
           </label>
-        </p>
+        </div>
         <p>
           <label>
             Reverse control buttons:&nbsp;
@@ -148,7 +150,10 @@ export function App() {
           </label>
         </p>
 
-        <button class="bg-indigo-500 rounded-md" onClick={toggleViewOptions}>
+        <button
+          class="bg-indigo-500 dark:bg-indigo-600 rounded-md"
+          type="submit"
+        >
           Save
         </button>
       </form>
@@ -160,11 +165,15 @@ export function App() {
       class="gap-y-4 grid h-dvh items-start safe-area-padding"
       style={{ gridTemplateRows: 'auto minmax(0, 1fr) auto auto auto' }}
     >
-      <section class="flex gap-2 justify-center">
+      <section
+        aria-atomic="true"
+        aria-live="polite"
+        class="flex gap-2 justify-center"
+      >
         <div>Total: {results.reduce((result, acc) => result + acc, 0)}</div>
-        <div>|</div>
+        <div aria-hidden="true">|</div>
         <div>Max:&nbsp;{results.length === 0 ? 0 : Math.max(...results)}</div>
-        <div>|</div>
+        <div aria-hidden="true">|</div>
         <div>Min:&nbsp;{results.length === 0 ? 0 : Math.min(...results)}</div>
       </section>
 
@@ -173,13 +182,15 @@ export function App() {
           return (
             <div class="flex gap-x-1">
               <button
-                class="bg-gray-500 p-2 rounded-md"
+                aria-label={`${die.result} (d${die.sides}), reroll`}
+                class="bg-gray-400 dark:bg-gray-500 p-2 rounded-md"
                 onClick={() => rollDie(i)}
               >
                 {die.result} (d{die.sides})
               </button>
               <button
-                class="bg-gray-500 p-2 rounded-md"
+                aria-label={`Remove ${die.result} (d${die.sides})`}
+                class="bg-gray-400 dark:bg-gray-500 p-2 rounded-md"
                 onClick={() => removeDie(i)}
               >
                 &times;
@@ -204,7 +215,7 @@ export function App() {
         {polyhedrals.map((sides) => {
           return (
             <button
-              class="bg-gray-500 p-2 rounded-md"
+              class="bg-gray-400 dark:bg-gray-500 p-2 rounded-md"
               onClick={() => addDie(sides)}
             >{`+d${sides}`}</button>
           );
@@ -221,15 +232,22 @@ export function App() {
           'flex-row-reverse': options.reverseDiceControls,
         })}
       >
-        <button class="bg-indigo-500 p-2 rounded-md" onClick={rollAllDice}>
+        <button
+          class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md"
+          onClick={rollAllDice}
+        >
           Roll All
         </button>
-        <button class="bg-indigo-500 p-2 rounded-md" onClick={clearDice}>
+        <button
+          class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md"
+          onClick={clearDice}
+        >
           Clear
         </button>
         <button
-          class="bg-indigo-500 p-2 rounded-md text-2xl"
-          onClick={toggleViewOptions}
+          aria-label="Settings"
+          class="bg-indigo-500 dark:bg-indigo-600 p-2 rounded-md text-2xl"
+          onClick={openViewOptions}
         >
           &#x2699;
         </button>

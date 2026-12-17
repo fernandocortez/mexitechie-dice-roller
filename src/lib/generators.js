@@ -1,6 +1,6 @@
 /**
  * @param {number} size Number of integers to generate
- * @returns {Uint32Array[]}
+ * @returns {Uint32Array}
  */
 function getRandomUnsignedIntegers(size) {
   const randomNumbers = new Uint32Array(size);
@@ -17,7 +17,7 @@ export function getDieRoll(sides) {
 }
 
 /**
- * @param {number[]} size The sides of all the dice to be rolled
+ * @param {number[]} diceSides The sides of all the dice to be rolled
  * @returns {number[]} The rolled result of all the dice
  */
 export function getDiceResults(diceSides) {
