@@ -3,6 +3,7 @@ import { produce } from 'immer';
 import { useMemo, useState } from 'preact/hooks';
 import { Die } from './lib/Die';
 import { getDiceResults, getDieRoll } from './lib/generators';
+import { loadOptions, saveOptions } from './lib/options';
 
 /** @readonly @type {number[]} */
 const polyhedrals = [4, 6, 8, 10, 12, 20, 30, 100];
@@ -10,12 +11,7 @@ const polyhedrals = [4, 6, 8, 10, 12, 20, 30, 100];
 export function App() {
   const [dice, setDice] = useState([]);
   const [isViewOptionsShown, setIsViewOptionsShown] = useState(false);
-  const [options, setOptions] = useState({
-    alignAddDiceButtons: 'right',
-    reverseAddDiceButtons: false,
-    alignDiceControls: 'right',
-    reverseDiceControls: true,
-  });
+  const [options, setOptions] = useState(loadOptions);
   const results = useMemo(() => dice.map((die) => die.result), [dice]);
 
   /** @param {number} sides The number of sides new die has */
@@ -69,11 +65,9 @@ export function App() {
 
   const updateOptionsValueByKey = (option, value) => {
     return () => {
-      setOptions(
-        produce((options) => {
-          options[option] = value;
-        })
-      );
+      const newOptions = { ...options, [option]: value };
+      setOptions(newOptions);
+      saveOptions(newOptions);
     };
   };
 
@@ -142,7 +136,7 @@ export function App() {
         </p>
         <p>
           <label>
-            Reverse dice buttons:&nbsp;
+            Reverse control buttons:&nbsp;
             <input
               checked={options.reverseDiceControls}
               onInput={updateOptionsValueByKey(
