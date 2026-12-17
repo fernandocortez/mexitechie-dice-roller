@@ -13,6 +13,7 @@ Requires the Node.js version in `.node-version` and [pnpm](https://pnpm.io/).
 ```sh
 pnpm install
 pnpm dev      # start the dev server
+pnpm test     # run the tests
 pnpm build    # build to dist/
 pnpm preview  # serve the production build
 ```
@@ -27,5 +28,18 @@ The service worker only runs in the production build, so use `pnpm build` and
 - **Settings:** button layout choices are saved in the browser's `localStorage`.
 - **Deployment:** pushing to `main` builds and deploys the site on Cloudflare
   Workers, using the pnpm version pinned in `package.json`.
+
+- **Tests:** `test/` uses Node's built-in test runner. GitHub Actions runs it on
+  pull requests and on every push to `main`.
+
+## Possible future features
+
+Ideas only; none of these are planned.
+
+- **Keep dice after a refresh:** save the dice on the table in `localStorage`,
+  like the settings, so a reload doesn't clear them.
+- **Undo for "Clear":** briefly offer to bring the dice back after clearing them,
+  in case of a mis-tap.
+- **Roll history:** list recent rolls with their dice and totals.
 
 [Edit on StackBlitz ⚡️](https://stackblitz.com/edit/dice-roller-xvuw6m)
