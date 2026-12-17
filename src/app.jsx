@@ -73,7 +73,7 @@ export function App() {
 
   if (isViewOptionsShown) {
     return (
-      <form class="flex flex-col gap-y-4 p-0.5">
+      <form class="flex flex-col gap-y-4 safe-area-padding">
         <p class="flex gap-x-1">
           Align dice buttons:
           <label>
@@ -157,7 +157,7 @@ export function App() {
 
   return (
     <article
-      class="gap-y-4 grid h-dvh items-start p-2"
+      class="gap-y-4 grid h-dvh items-start safe-area-padding"
       style={{ gridTemplateRows: 'auto minmax(0, 1fr) auto auto auto' }}
     >
       <section class="flex gap-2 justify-center">
