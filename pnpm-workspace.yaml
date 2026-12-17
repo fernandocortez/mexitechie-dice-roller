@@ -1,4 +1,4 @@
 allowBuilds:
-  esbuild: set this to true or false
-  workerd: set this to true or false
+  esbuild: true
+  workerd: true
 minimumReleaseAge: 30240 # number of minutes; here: 3 weeks
