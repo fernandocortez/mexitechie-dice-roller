@@ -3,6 +3,8 @@
 A browser-based roller for polyhedral dice (d4 to d100). It works offline after
 the first visit and can be installed to a phone's home screen.
 
+**[Open the dice roller](https://mexitechie-dice-roller.aztech.science/)**
+
 Built with [Preact](https://preactjs.com/), [Vite](https://vite.dev/) and
 [Tailwind CSS](https://tailwindcss.com/).
 
@@ -41,5 +43,9 @@ Ideas only; none of these are planned.
 - **Undo for "Clear":** briefly offer to bring the dice back after clearing them,
   in case of a mis-tap.
 - **Roll history:** list recent rolls with their dice and totals.
+
+## License
+
+[MIT](LICENSE)
 
 [Edit on StackBlitz ⚡️](https://stackblitz.com/edit/dice-roller-xvuw6m)

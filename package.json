@@ -2,6 +2,7 @@
   "name": "mexitechie-dice-roller",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
